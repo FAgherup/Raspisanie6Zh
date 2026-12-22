@@ -37,9 +37,22 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Build APK
+      -      - name: Build APK
         run: |
           cd "$PROJECT_DIR"
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("app/build.gradle.kts")
+          s = p.read_text()
+          if "compileOptions" not in s:
+              s = s.replace("android {", """android {
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+          """, 1)
+          p.write_text(s)
+          PY
           gradle assembleDebug
 
       - name: Upload APK
