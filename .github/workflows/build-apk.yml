@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'Raspisanie6ZhAndroid_phone_build.zip'
+      - 'Raspisanie6ZhAndroid_fixed.zip'
       - '.github/workflows/build-apk.yml'
 
 jobs:
@@ -13,17 +13,13 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Download repository
+      - name: Checkout
         uses: actions/checkout@v4
 
       - name: Extract project
         run: |
-          unzip Raspisanie6ZhAndroid_phone_build.zip -d source
+          unzip Raspisanie6ZhAndroid_fixed.zip -d source
           PROJECT_DIR=$(find source -name settings.gradle.kts -type f -printf '%h\n' | head -n 1)
-          if [ -z "$PROJECT_DIR" ]; then
-            echo "Project folder not found"
-            exit 1
-          fi
           echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
 
       - name: Set up Java
@@ -32,15 +28,11 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
-
       - name: Build APK
         run: |
           cd "$PROJECT_DIR"
-          gradle assembleDebug
+          chmod +x gradlew
+          ./gradlew assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
